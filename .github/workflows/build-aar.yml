@@ -1,0 +1,41 @@
+name: Build AAR
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-aar:
+    name: Build plugin AAR
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install Node
+        uses: ./.github/actions/install-node
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x common/gradlew
+
+      - name: Build Android debug
+        working-directory: common
+        run: ./gradlew buildAndroidDebug --no-daemon --stacktrace
+
+      - name: Upload AAR files
+        uses: actions/upload-artifact@v7
+        with:
+          name: plugin-aar
+          path: |
+            **/*.aar
+          if-no-files-found: error
