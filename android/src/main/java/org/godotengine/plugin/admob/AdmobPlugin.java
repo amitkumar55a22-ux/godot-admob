@@ -21,6 +21,7 @@ import androidx.collection.ArraySet;
 import androidx.lifecycle.ProcessLifecycleOwner;
 
 import com.google.android.gms.ads.AdError;
+import com.google.android.gms.ads.AdValue;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.LoadAdError;
 import com.google.android.gms.ads.MobileAds;
@@ -60,6 +61,7 @@ public class AdmobPlugin extends GodotPlugin {
 	static final String LOG_TAG = "godot::" + CLASS_NAME;
 
 	static final String SIGNAL_INITIALIZATION_COMPLETED = "initialization_completed";
+	static final String SIGNAL_AD_PAID_EVENT = "ad_paid_event";
 	static final String SIGNAL_BANNER_AD_LOADED = "banner_ad_loaded";
 	static final String SIGNAL_BANNER_AD_FAILED_TO_LOAD = "banner_ad_failed_to_load";
 	static final String SIGNAL_BANNER_AD_REFRESHED = "banner_ad_refreshed";
@@ -192,6 +194,7 @@ public class AdmobPlugin extends GodotPlugin {
 		Set<SignalInfo> signals = new ArraySet<>();
 
 		signals.add(new SignalInfo(SIGNAL_INITIALIZATION_COMPLETED, Dictionary.class));
+		signals.add(new SignalInfo(SIGNAL_AD_PAID_EVENT, Dictionary.class));
 
 		signals.add(new SignalInfo(SIGNAL_BANNER_AD_LOADED, Dictionary.class, Dictionary.class));
 		signals.add(new SignalInfo(SIGNAL_BANNER_AD_FAILED_TO_LOAD, Dictionary.class, Dictionary.class));
@@ -613,6 +616,11 @@ public class AdmobPlugin extends GodotPlugin {
 					@Override
 					public void onInterstitialImpression(AdmobAdInfo adInfo) {
 						emitSignal(SIGNAL_INTERSTITIAL_AD_IMPRESSION, adInfo.buildRawData());
+					}
+
+					@Override
+					public void onInterstitialPaid(AdmobAdInfo adInfo, AdValue adValue) {
+						emitSignal(SIGNAL_AD_PAID_EVENT, buildPaidEventData("interstitial", adInfo, adValue));
 					}
 				});
 				interstitialAds.put(adId, ad);
@@ -1102,6 +1110,17 @@ public class AdmobPlugin extends GodotPlugin {
 		activity.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
 		this.layout = new FrameLayout(activity); // create and add a new layout to Godot
 		return layout;
+	}
+
+	private Dictionary buildPaidEventData(String adFormat, AdmobAdInfo adInfo, AdValue adValue) {
+		Dictionary data = new Dictionary();
+		data.put("ad_format", adFormat);
+		data.put("ad_id", adInfo.getAdId());
+		data.put("ad_unit_id", adInfo.getLoadAdRequest().getAdUnitId());
+		data.put("value_micros", adValue.getValueMicros());
+		data.put("currency_code", adValue.getCurrencyCode());
+		data.put("precision_type", adValue.getPrecisionType());
+		return data;
 	}
 
 	/*** UNSUPPORTED METHODS ***/
