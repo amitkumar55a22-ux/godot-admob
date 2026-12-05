@@ -18,8 +18,10 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.google.android.gms.ads.AdError;
+import com.google.android.gms.ads.AdValue;
 import com.google.android.gms.ads.FullScreenContentCallback;
 import com.google.android.gms.ads.LoadAdError;
+import com.google.android.gms.ads.OnPaidEventListener;
 import com.google.android.gms.ads.ResponseInfo;
 import com.google.android.gms.ads.interstitial.InterstitialAd;
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
@@ -43,6 +45,8 @@ interface InterstitialListener {
 	void onInterstitialClicked(AdmobAdInfo adInfo);
 
 	void onInterstitialImpression(AdmobAdInfo adInfo);
+
+	void onInterstitialPaid(AdmobAdInfo adInfo, AdValue adValue);
 }
 
 public class Interstitial {
@@ -189,6 +193,14 @@ public class Interstitial {
 						super.onAdImpression();
 						Log.i(LOG_TAG, "interstitial ad impression");
 						listener.onInterstitialImpression(Interstitial.this.adInfo);
+					}
+				});
+
+				interstitialAd.setOnPaidEventListener(new OnPaidEventListener() {
+					@Override
+					public void onPaidEvent(@NonNull AdValue adValue) {
+						Log.i(LOG_TAG, "interstitial ad paid event");
+						listener.onInterstitialPaid(Interstitial.this.adInfo, adValue);
 					}
 				});
 			}
