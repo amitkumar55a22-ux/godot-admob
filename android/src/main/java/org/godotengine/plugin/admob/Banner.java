@@ -248,6 +248,11 @@ public class Banner {
 		adView.setBackgroundColor(Color.TRANSPARENT);
 		adView.setAdSize(size);
 		adView.setAdListener(adListener);
+
+		// Ad revenue (paid event)
+		adView.setOnPaidEventListener(adValue ->
+				AdmobPlugin.notifyPaidEvent("banner", Banner.this.adInfo, adValue));
+
 		adView.setVisibility(View.GONE);
 		adView.pause();
 

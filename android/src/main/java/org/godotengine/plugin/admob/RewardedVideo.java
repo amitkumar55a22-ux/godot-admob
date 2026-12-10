@@ -140,6 +140,10 @@ public class RewardedVideo {
 					}
 				});
 
+				// Ad revenue (paid event)
+				rewardedAd.setOnPaidEventListener(adValue ->
+						AdmobPlugin.notifyPaidEvent("rewarded", RewardedVideo.this.adInfo, adValue));
+
 				if (this.loadRequest.hasServerSideVerificationOptions()) {
 					rewardedAd.setServerSideVerificationOptions(this.loadRequest.createServerSideVerificationOptions());
 				}
@@ -147,6 +151,7 @@ public class RewardedVideo {
 			// Avoid memory leaks
 			if (this.rewardedAd != null) {
 				this.rewardedAd.setFullScreenContentCallback(null);
+				this.rewardedAd.setOnPaidEventListener(null);
 			}
 
 			this.rewardedAd = rewardedAd;

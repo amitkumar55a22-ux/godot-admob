@@ -131,6 +131,11 @@ public class AdmobPlugin extends GodotPlugin {
 	private static final String PREF_KEY_ADS_MUTED = "ads_muted";
 	private static final String PREF_KEY_APPLY_AT_STARTUP = "apply_at_startup";
 
+	/**
+	 * Used by the ad classes (Banner, Native, Rewarded...) to report ad revenue (paid events).
+	 */
+	private static AdmobPlugin instance;
+
 	Activity activity;
 
 	/**
@@ -172,6 +177,8 @@ public class AdmobPlugin extends GodotPlugin {
 
 	public AdmobPlugin(Godot godot) {
 		super(godot);
+
+		instance = this;
 
 		bannerAds = new HashMap<>();
 		nativeAds = new HashMap<>();
@@ -1110,6 +1117,19 @@ public class AdmobPlugin extends GodotPlugin {
 		activity.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
 		this.layout = new FrameLayout(activity); // create and add a new layout to Godot
 		return layout;
+	}
+
+	/**
+	 * Called by Banner, Native, Rewarded, Rewarded Interstitial and App Open when an ad earns revenue.
+	 * (Interstitial reports through its own listener above.)
+	 */
+	static void notifyPaidEvent(String adFormat, AdmobAdInfo adInfo, AdValue adValue) {
+		AdmobPlugin plugin = instance;
+		if (plugin == null) {
+			Log.w(LOG_TAG, "notifyPaidEvent(): plugin instance not available");
+			return;
+		}
+		plugin.emitSignal(SIGNAL_AD_PAID_EVENT, plugin.buildPaidEventData(adFormat, adInfo, adValue));
 	}
 
 	private Dictionary buildPaidEventData(String adFormat, AdmobAdInfo adInfo, AdValue adValue) {

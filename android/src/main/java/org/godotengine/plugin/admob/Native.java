@@ -101,6 +101,11 @@ public class Native {
 			AdLoader adLoader = new AdLoader.Builder(activity, loadRequest.getAdUnitId())
 					.forNativeAd(ad -> {
 						nativeAd = ad;
+
+						// Ad revenue (paid event)
+						ad.setOnPaidEventListener(adValue ->
+								AdmobPlugin.notifyPaidEvent("native", adInfo, adValue));
+
 						createView();
 						nativeListener.onAdLoaded(adInfo, ad.getResponseInfo());
 					})

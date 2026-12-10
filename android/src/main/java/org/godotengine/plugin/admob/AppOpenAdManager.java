@@ -98,6 +98,11 @@ public class AppOpenAdManager implements DefaultLifecycleObserver {
 						appOpenAd = ad;
 						isLoadingAd = false;
 						loadTime = (new Date()).getTime();
+
+						// Ad revenue (paid event)
+						ad.setOnPaidEventListener(adValue ->
+								AdmobPlugin.notifyPaidEvent("app_open", AppOpenAdManager.this.adInfo, adValue));
+
 						AppOpenAdManager.this.listener.onAdLoaded(AppOpenAdManager.this.adInfo, ad.getResponseInfo());
 					}
 

@@ -139,6 +139,10 @@ public class RewardedInterstitial {
 					}
 				});
 
+				// Ad revenue (paid event)
+				rewardedAd.setOnPaidEventListener(adValue ->
+						AdmobPlugin.notifyPaidEvent("rewarded_interstitial", RewardedInterstitial.this.adInfo, adValue));
+
 				if (this.loadRequest.hasServerSideVerificationOptions()) {
 					rewardedAd.setServerSideVerificationOptions(this.loadRequest.createServerSideVerificationOptions());
 				}
@@ -146,6 +150,7 @@ public class RewardedInterstitial {
 			// Avoid memory leaks
 			if (this.rewardedAd != null) {
 				this.rewardedAd.setFullScreenContentCallback(null);
+				this.rewardedAd.setOnPaidEventListener(null);
 			}
 
 			this.rewardedAd = rewardedAd;
