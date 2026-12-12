@@ -32,6 +32,10 @@ jobs:
         working-directory: common
         run: ./gradlew buildAndroidDebug --no-daemon --stacktrace
 
+      - name: Build Android release
+        working-directory: common
+        run: ./gradlew buildAndroidRelease --no-daemon --stacktrace
+
       - name: Upload AAR files
         uses: actions/upload-artifact@v7
         with:
